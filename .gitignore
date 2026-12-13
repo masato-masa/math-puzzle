@@ -22,3 +22,13 @@ tools/generated_*.json
 
 # バージョンスナップショット（履歴は git 側で持つ）
 bk/
+
+# Claude Code Game Studios（ローカル設定・作業中の記録）
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/
+.scratch/
+.claude/agent-memory/
+.claude/worktrees/
+docs/consistency-failures.md
