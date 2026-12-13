@@ -26,7 +26,8 @@ fi
 cd "$APP"
 # 公開の前に、ルールの照合と静的解析を通す（どちらかが落ちたらここで止まる）
 dart run tool/run_rules_check.dart
-flutter analyze
+# info（新しい Flutter の非推奨のお知らせなど）では止めず、warning・error だけで止める
+flutter analyze --no-fatal-infos
 # --pwa-strategy=none: 古い版が service worker に残って、更新しても前の画面が出るのを防ぐ
 MSYS_NO_PATHCONV=1 flutter build web --release --pwa-strategy=none --base-href /math-puzzle/
 test -f build/web/index.html || { echo "ビルドが無い。中止"; exit 1; }
