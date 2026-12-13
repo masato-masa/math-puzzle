@@ -75,7 +75,7 @@ class AppHeader extends StatelessWidget {
                     if (onHelp != null)
                       RoundIconButton(
                         icon: Icons.help_outline,
-                        tooltip: '遊びかた',
+                        tooltip: '遊び方',
                         onPressed: onHelp,
                       ),
                     if (onSettings != null) ...[

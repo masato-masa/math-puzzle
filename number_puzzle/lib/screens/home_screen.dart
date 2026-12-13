@@ -6,6 +6,7 @@ import '../game/models.dart';
 import '../services/progress_service.dart';
 import '../services/settings_service.dart';
 import '../services/sound_service.dart';
+import '../theme/app_sizes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/app_sheets.dart';
@@ -15,7 +16,7 @@ import 'puzzle_screen.dart';
 /// タイトル画面。
 ///
 /// これまでは起動していきなりレベル選択だった。4 つのゲームで同じ形にするため
-/// 新しく作った ― 「つづきから」を主ボタンにして、右上に設定、右下に
+/// 新しく作った ― 「続きから」を主ボタンにして、右上に設定、右下に
 /// 開発者メニューを置く。「あそびかた」はここには置かない（? はプレイ画面の
 /// 右上に集約した）。
 class HomeScreen extends StatefulWidget {
@@ -67,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int get _clearedCount =>
       _allLevels.where((l) => _progress[l.levelId]?.cleared ?? false).length;
 
-  /// 「つづきから」の行き先。未クリアのうち最初のもの。
+  /// 「続きから」の行き先。未クリアのうち最初のもの。
   (Course, int)? get _next {
     for (final c in _courses ?? const <Course>[]) {
       for (var i = 0; i < c.levels.length; i++) {
@@ -91,6 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onNextLevel: index + 1 < course.levels.length
                   ? () => _openLevel(course, index + 1)
                   : null,
+              stageNumber: index + 1,
             ),
           ),
         )
@@ -115,23 +117,34 @@ class _HomeScreenState extends State<HomeScreen> {
             Positioned(
               top: 16,
               right: 16,
-              child: RoundIconButton(
-                icon: Icons.settings,
-                tooltip: '設定',
-                onPressed: () => showSettingsSheet(
-                  context,
-                  settings: widget.settingsService,
-                  onSfxChanged: (v) {
-                    widget.settingsService.setSfxEnabled(v);
-                    widget.soundService.sfxEnabled = v;
-                    setState(() {});
-                  },
-                ),
+              child: Row(
+                children: [
+                  RoundIconButton(
+                    icon: Icons.help_outline,
+                    tooltip: '遊び方',
+                    onPressed: () => showHelpSheet(context),
+                  ),
+                  const SizedBox(width: AppSizes.iconGap),
+                  RoundIconButton(
+                    icon: Icons.settings,
+                    tooltip: '設定',
+                    onPressed: () => showSettingsSheet(
+                      context,
+                      settings: widget.settingsService,
+                      onSfxChanged: (v) {
+                        widget.settingsService.setSfxEnabled(v);
+                        widget.soundService.sfxEnabled = v;
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
             Center(
-              child: SizedBox(
-                width: 320,
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 320),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,22 +158,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'タイルをぶつけて 出口へ はこぼう',
+                      'タイルをぶつけて、出口へ運ぼう',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.caption.copyWith(fontSize: 13),
                     ),
                     const SizedBox(height: 28),
                     _HomeButton(
-                      label: cleared > 0 ? 'つづきから' : 'はじめる',
+                      label: cleared > 0 ? '続きから' : '始める',
                       sublabel: cleared > 0 && next != null
-                          ? next.$1.levels[next.$2].title
+                          ? '${next.$2 + 1}. ${next.$1.levels[next.$2].title}'
                           : null,
                       primary: true,
                       onPressed: next == null ? null : () => _openLevel(next.$1, next.$2),
                     ),
                     const SizedBox(height: 12),
                     _HomeButton(
-                      label: 'ステージを えらぶ',
+                      label: 'ステージを選ぶ',
                       onPressed: () {
                         Navigator.of(context)
                             .push(

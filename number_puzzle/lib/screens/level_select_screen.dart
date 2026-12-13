@@ -68,6 +68,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           onNextLevel: index + 1 < course.levels.length
               ? () => _openLevel(course, index + 1)
               : null,
+          stageNumber: index + 1,
         ),
       ),
     )
@@ -190,7 +191,7 @@ class _LevelPathNode extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _Badge(index: index, cleared: cleared, isBoss: index % 5 == 0),
+                _Badge(index: index, cleared: cleared, isBoss: isBossStage(index)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -243,10 +244,34 @@ class _LevelPathNode extends StatelessWidget {
             ),
           ),
         ),
+        // 50 面（最終ボス）の後ろからは「おかわり」。一覧は下から上へ
+        // 積むので、51 面の下（50 面との間）に区切りを出す。
+        if (index == kExtraStageStart)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
+            child: Row(
+              children: [
+                const Expanded(child: Divider(color: AppColors.rule)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text('ここからはおかわり',
+                      style: AppTextStyles.caption.copyWith(color: AppColors.gold)),
+                ),
+                const Expanded(child: Divider(color: AppColors.rule)),
+              ],
+            ),
+          ),
       ],
     );
   }
 }
+
+/// 「おかわり」（最終ボスの後のおまけ）が始まる面。
+const kExtraStageStart = 51;
+
+/// 王冠を付ける面。1〜40 面は 5 面ずつのブロックの最後、それと最終ボス（50 面）。
+/// 41〜49 面の総仕上げと、51 面からのおかわりには付けない。
+bool isBossStage(int index) => (index <= 40 && index % 5 == 0) || index == 50;
 
 class _Badge extends StatelessWidget {
   const _Badge({required this.index, required this.cleared, this.isBoss = false});

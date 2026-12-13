@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -23,6 +25,7 @@ class PuzzleScreen extends StatefulWidget {
     required this.progressService,
     required this.settingsService,
     this.onNextLevel,
+    this.stageNumber,
   });
 
   final Level level;
@@ -30,6 +33,9 @@ class PuzzleScreen extends StatefulWidget {
   final ProgressService progressService;
   final SettingsService settingsService;
   final VoidCallback? onNextLevel;
+
+  /// コースの中で何面目か（1 から）。見出しに出す。最初の面では遊び方を 1 回だけ開く。
+  final int? stageNumber;
 
   @override
   State<PuzzleScreen> createState() => _PuzzleScreenState();
@@ -47,6 +53,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     super.initState();
     _controller = GameController(widget.level)..onSound = widget.soundService.playEvent;
     _controller.addListener(_onControllerChanged);
+    // はじめて遊ぶ人には、最初の面で遊び方を 1 回だけ見せる。
+    if (widget.stageNumber == 1 && !widget.settingsService.helpSeen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.settingsService.markHelpSeen();
+        showHelpSheet(context);
+      });
+    }
   }
 
   @override
@@ -112,8 +126,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     controller: _controller,
                     builder: (context) {
                       final left = _controller.movesLeft;
+                      final n = widget.stageNumber;
                       return AppHeader(
-                        title: widget.level.title,
+                        title: n == null ? widget.level.title : '$n. ${widget.level.title}',
                         onBack: () => Navigator.of(context).pop(),
                         onSettings: () => showSettingsSheet(
                           context,
@@ -129,40 +144,39 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                           StatPill(
                             label: 'のこり',
                             value: '$left',
-                            valueColor: left <= 2 ? AppColors.warn : null,
+                            // 上限は最短手数ちょうどなので「残りわずか」は常の状態。
+                            // 赤くするのは使い切ったときだけにする。
+                            valueColor: left <= 0 ? AppColors.warn : null,
                             trailing: '/ ${widget.level.limit}手',
                           ),
                         ],
                       );
                     },
                   ),
-                  // 説明文はチュートリアルの面だけ。ほかの面では出さない（盤の位置は動かさない）。
-                  if (widget.level.hint.isNotEmpty && widget.level.tutorial)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(widget.level.hint,
-                          style: AppTextStyles.caption, textAlign: TextAlign.center),
-                    )
-                  else
-                    const SizedBox(height: 22),
+                  // 説明文はチュートリアルの面だけ。ほかの面でも同じ高さを取り、
+                  // 盤の位置が面ごとに動かないようにする。
+                  SizedBox(
+                    height: 46,
+                    child: Center(
+                      child: widget.level.hint.isNotEmpty && widget.level.tutorial
+                          ? Text(
+                              widget.level.hint,
+                              style: AppTextStyles.body.copyWith(fontSize: 14, height: 1.5),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : null,
+                    ),
+                  ),
                   Expanded(
                     child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: PuzzleBoard(controller: _controller),
-                      ),
+                      child: PuzzleBoard(controller: _controller),
                     ),
                   ),
                   SizedBox(
-                    height: 22,
-                    child: ControllerListener(
-                      controller: _controller,
-                      builder: (context) => Text(
-                        _controller.message ?? '',
-                        style: const TextStyle(color: AppColors.warn, fontSize: 13),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                    height: 24,
+                    child: _MessageLine(controller: _controller),
                   ),
                   // 操作のボタンは盤面の下。上＝ナビゲーション、下＝操作で
                   // どのゲームも同じ形にしてある。
@@ -170,6 +184,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     padding: const EdgeInsets.only(top: 8, bottom: 4),
                     child: _ToolRowForGame(
                       controller: _controller,
+                      // クリアの演出中に「もどす」を押すと、記録だけ残って
+                      // 盤が戻るので、演出が終わるまで押せなくする。
+                      locked: _celebrating || _controller.isCleared,
                       onUndo: () {
                         setState(() => _dialogShown = false);
                         _controller.undo();
@@ -200,49 +217,80 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     // 成功の手ごたえ（ネイティブ版。web では何も起きない）
     HapticFeedback.mediumImpact();
     final moves = _controller.moveCount;
-    final limit = widget.level.limit;
+    final par = widget.level.par;
+    final perfect = _controller.isPerfectClear;
+    final hasNext = widget.onNextLevel != null;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (context) => Dialog(
         backgroundColor: AppColors.surface,
+        insetPadding: const EdgeInsets.all(28),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.gold, width: 1.2),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppColors.gold, width: 1.4),
         ),
-        title: const Text('クリア！', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$moves 手（制限 $limit 手）\n見事、規定手数で解けました。', style: AppTextStyles.body),
-            if (_controller.isPerfectClear) ...[
-              const SizedBox(height: 8),
-              const Text('✨ ノーヒントでクリア',
-                  style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700)),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            style: _dialogButton,
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).pop();
-            },
-            child: const Text('レベル選択'),
-          ),
-          if (widget.onNextLevel != null)
-            ElevatedButton(
-              style: _dialogButton,
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-                widget.onNextLevel!();
-              },
-              child: const Text('次へ'),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'クリア！',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.display.copyWith(
+                    color: AppColors.gold,
+                    fontSize: 28,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  moves <= par ? '最短の $moves 手で解けました。' : '$moves 手で解けました（最短は $par 手）。',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body,
+                ),
+                if (perfect) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '✨ ヒントも「もどす」も使わずにクリア',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.gold,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                if (hasNext)
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: Size.fromHeight(AppSizes.hit + 4),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop();
+                      widget.onNextLevel!();
+                    },
+                    child: const Text('次のステージへ'),
+                  ),
+                const SizedBox(height: 6),
+                TextButton(
+                  style: _dialogButton,
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('もどる'),
+                ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -292,9 +340,11 @@ class _ToolRowForGame extends StatelessWidget {
     required this.onUndo,
     required this.onReset,
     required this.onHint,
+    this.locked = false,
   });
 
   final GameController controller;
+  final bool locked;
   final VoidCallback onUndo;
   final VoidCallback onReset;
   final VoidCallback onHint;
@@ -308,13 +358,14 @@ class _ToolRowForGame extends StatelessWidget {
         final hintAvailable = controller.level.hintMove != null &&
             controller.moveCount == 0 &&
             !controller.isCleared &&
-            !controller.isFailed;
+            !controller.isFailed &&
+            !locked;
         return ToolRow(
           children: [
             ToolButton(
               kind: ToolIconKind.undo,
               tooltip: 'もどす',
-              onPressed: controller.canUndo ? onUndo : null,
+              onPressed: controller.canUndo && !locked ? onUndo : null,
             ),
             ToolButton(
               kind: ToolIconKind.reset,
@@ -324,12 +375,76 @@ class _ToolRowForGame extends StatelessWidget {
             if (controller.level.hintMove != null)
               ToolButton(
                 kind: ToolIconKind.hint,
-                tooltip: 'ヒント',
+                tooltip: controller.moveCount == 0 ? 'ヒント' : 'ヒントは1手目だけ使えます',
                 onPressed: hintAvailable ? onHint : null,
               ),
           ],
         );
       },
+    );
+  }
+}
+
+/// 盤の下の一言（動けなかった理由など）。読める間だけ出して、
+/// 2.5 秒で薄くして消す。赤ではなく本文の色で、責める調子にしない。
+class _MessageLine extends StatefulWidget {
+  const _MessageLine({required this.controller});
+
+  final GameController controller;
+
+  @override
+  State<_MessageLine> createState() => _MessageLineState();
+}
+
+class _MessageLineState extends State<_MessageLine> {
+  String _text = '';
+  bool _visible = false;
+  Timer? _timer;
+  String? _last;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onChanged);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.controller.removeListener(_onChanged);
+    super.dispose();
+  }
+
+  void _onChanged() {
+    final m = widget.controller.message;
+    if (m == _last) return;
+    _last = m;
+    _timer?.cancel();
+    if (m == null || m.isEmpty) {
+      setState(() => _visible = false);
+      return;
+    }
+    setState(() {
+      _text = m;
+      _visible = true;
+    });
+    _timer = Timer(const Duration(milliseconds: 2500), () {
+      if (mounted) setState(() => _visible = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: _visible ? 1 : 0,
+      duration: const Duration(milliseconds: 250),
+      child: Text(
+        _text,
+        style: AppTextStyles.body.copyWith(fontSize: 14, height: 1.4),
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }

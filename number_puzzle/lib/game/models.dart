@@ -113,7 +113,7 @@ class ExitSpec {
   }
 
   String get label {
-    if (minValue != null && maxValue != null) return '$minValue-$maxValue';
+    if (minValue != null && maxValue != null) return '$minValue〜$maxValue';
     return value?.toString() ?? '';
   }
 }

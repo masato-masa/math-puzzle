@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../game/direction.dart';
 import '../game/edges.dart';
@@ -17,6 +21,40 @@ import 'tile_widget.dart';
 const _kMoveAnim = Duration(milliseconds: 170);
 const _kGhostAnim = Duration(milliseconds: 220);
 const _kExitMargin = 44.0;
+
+/// 出口の無い辺に残す最小の余白（盤の影が切れない程度）。
+const _kSideGap = 6.0;
+
+/// 盤の四辺の余白。出口のある辺だけ札の分を取り、無い辺は詰めて
+/// そのぶん盤（マス）を大きくする。
+class _Margins {
+  final double left, top, right, bottom;
+  const _Margins(this.left, this.top, this.right, this.bottom);
+
+  factory _Margins.of(Level level) {
+    double side(ExitDirection d) {
+      final exits = level.exits.where((e) => e.direction == d).toList();
+      if (exits.isEmpty) return _kSideGap;
+      if (d == ExitDirection.left || d == ExitDirection.right) {
+        // 左右の札は横幅が余白に収まらないといけないので、
+        // 「15〜16」のような長い札があるときだけ少し広げる。
+        var longest = 0;
+        for (final e in exits) {
+          if (e.label.length > longest) longest = e.label.length;
+        }
+        return _kExitMargin + (longest - 2).clamp(0, 4).toDouble() * 8.0;
+      }
+      return _kExitMargin;
+    }
+
+    return _Margins(
+      side(ExitDirection.left),
+      side(ExitDirection.up),
+      side(ExitDirection.right),
+      side(ExitDirection.down),
+    );
+  }
+}
 
 /// 選択中タイルの行き先 1 件分（表示用にほぐしたもの）。
 class _Preview {
@@ -70,6 +108,10 @@ class PuzzleBoard extends StatefulWidget {
 class _PuzzleBoardState extends State<PuzzleBoard> {
   final List<_GhostSpec> _ghosts = [];
   final List<_TrailDotSpec> _trail = [];
+
+  // 動けなかったタイルを小さく揺らすための印（tick が変わるたびに 1 回揺れる）。
+  String? _shakeTileId;
+  int _shakeTick = 0;
 
   // スワイプ操作の途中経過（なぞり始めた位置・マスと、最後の指の位置）
   Offset? _panStart;
@@ -130,6 +172,19 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
 
     final tile = c.tileAt(from.$1, from.$2);
     if (tile == null) return;
+
+    // 出口のマスから出口の向きへなぞったら、出口の札を押したのと同じにする。
+    // （盤の外へは動けないので、普通の移動としては必ず止められる向き）
+    for (final exit in c.level.exits) {
+      if (exit.row == from.$1 &&
+          exit.col == from.$2 &&
+          exit.direction.name == dir.name) {
+        c.selectTile(tile.id);
+        _onExitTap(exit);
+        return;
+      }
+    }
+
     c.selectTile(tile.id);
     _performMove(tile, dir);
   }
@@ -156,16 +211,40 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
     }
 
     final dir = _directionTo(selected, row, col);
-    if (dir != null) {
-      _performMove(selected, dir);
-    } else if (tapped != null) {
+    if (tapped != null) {
+      // 別のタイルを押したとき。選択中タイルがその向きへ動いて
+      // ぶつかる相手がそのタイルなら動かす（合体・燃やす、または
+      // すぐ隣で計算できない理由を見せる）。それ以外は選び直す。
+      if (dir != null) {
+        final res = c.previewMove(selected.id, dir);
+        final adjacent = (row - selected.row).abs() + (col - selected.col).abs() == 1;
+        final hitsTapped = !res.isBlocked && res.target?.id == tapped.id;
+        if (hitsTapped || (res.isBlocked && adjacent)) {
+          _performMove(selected, dir);
+          return;
+        }
+      }
       c.selectTile(tapped.id);
+      return;
     }
+    if (dir != null) _performMove(selected, dir);
   }
 
   void _performMove(TileState tile, Direction dir) {
     final origValue = tile.value;
     final event = widget.controller.attemptMove(tile.id, dir);
+    if (event.kind == MoveEventKind.blocked) {
+      // 動けなかったことを、文字だけでなく手ざわりでも伝える。
+      HapticFeedback.lightImpact();
+      setState(() {
+        _shakeTileId = tile.id;
+        _shakeTick++;
+      });
+      return;
+    }
+    if (event.kind == MoveEventKind.merged || event.kind == MoveEventKind.burned) {
+      HapticFeedback.selectionClick();
+    }
     if (event.kind == MoveEventKind.merged) {
       _spawnGhost(
         fromRow: event.fromRow,
@@ -223,7 +302,8 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
   }
 
   void _onExitTap(ExitSpec exit) {
-    widget.controller.attemptExit(exit);
+    final event = widget.controller.attemptExit(exit);
+    if (event != null) HapticFeedback.selectionClick();
   }
 
   /// 選択中のタイルについて、4 方向それぞれの行き先を調べる。
@@ -243,22 +323,20 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
         direction: d,
         row: res.toRow,
         col: res.toCol,
-        isMerge: res.isMerge,
-        // ヒントで示された向きだけ、他と区別できる見た目にする。
-        isHint: c.hintDirection == d,
+        isMerge: res.isMerge || res.kind == MoveEventKind.burned,
+        // ヒントで示されたタイルの、示された向きだけを区別する。
+        isHint: c.hintTileId == id && c.hintDirection == d,
       ));
     }
     return out;
   }
 
   Widget _positionedPreview(_Preview p, double cellSize) {
-    // 合体できる相手には何も重ねない。
-    // 以前は印を出していたが、✕ は「そこへは行けない」という意味に
-    // 見えてしまい、合体できる合図としては逆の印象を与えていた。
-    // 相手のマスにはタイルが載っているので、枠を重ねると数字も隠れる。
-    // ヒントで示された向きのときだけ、光の輪（枠なし）を出す。
+    // 合体できる相手には、マスの四隅にだけ金の角かっこを出す。
+    // 数字や演算子を隠さず、✕ のような「行けない」に見える印も使わない。
+    // ヒントで示された向きのときだけ、光の輪を足す。
     final marker = p.isMerge
-        ? const SizedBox.shrink()
+        ? MergeTargetMarker(cellSize: cellSize)
         : MoveDestinationMarker(cellSize: cellSize, direction: p.direction);
     return Positioned(
       left: p.col * cellSize,
@@ -294,10 +372,11 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
     return ControllerListener(
       controller: widget.controller,
       builder: (context) {
+        final m = _Margins.of(level);
         return LayoutBuilder(
           builder: (context, constraints) {
-            final availW = constraints.maxWidth - _kExitMargin * 2;
-            final availH = constraints.maxHeight - _kExitMargin * 2;
+            final availW = constraints.maxWidth - m.left - m.right;
+            final availH = constraints.maxHeight - m.top - m.bottom;
             final cellFromW = availW / level.cols;
             final cellFromH = availH / level.rows;
             final cellSize = (cellFromW < cellFromH ? cellFromW : cellFromH)
@@ -306,14 +385,14 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
             final boardH = cellSize * level.rows;
 
             return SizedBox(
-              width: boardW + _kExitMargin * 2,
-              height: boardH + _kExitMargin * 2,
+              width: boardW + m.left + m.right,
+              height: boardH + m.top + m.bottom,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Positioned(
-                    left: _kExitMargin,
-                    top: _kExitMargin,
+                    left: m.left,
+                    top: m.top,
                     width: boardW,
                     height: boardH,
                     child: Container(
@@ -351,6 +430,10 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
                       // 途切れてしまうため。
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        // なぞり始めの位置を「指を置いた位置」にする。既定の
+                        // start だと少し動いた後の位置になり、マスの端から
+                        // なぞると隣のマスのタイルを動かしてしまう。
+                        dragStartBehavior: DragStartBehavior.down,
                         onTapUp: (d) => _onBoardTap(d.localPosition, cellSize),
                         onPanStart: (d) => _onPanStart(d.localPosition, cellSize),
                         onPanUpdate: (d) => _panLast = d.localPosition,
@@ -403,26 +486,40 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
                               width: cellSize,
                               height: cellSize,
                               child: IgnorePointer(
-                                child: TileWidget(
-                                  value: t.value,
-                                  edges: t.edges,
-                                  fixed: t.fixed,
-                                  selected: widget.controller.selectedTileId == t.id,
-                                  cellSize: cellSize,
+                                child: _Shake(
+                                  tick: _shakeTileId == t.id ? _shakeTick : 0,
+                                  child: TileWidget(
+                                    value: t.value,
+                                    edges: t.edges,
+                                    fixed: t.fixed,
+                                    selected: widget.controller.selectedTileId == t.id,
+                                    cellSize: cellSize,
+                                  ),
                                 ),
                               ),
                             ),
+                          // 出口から出せる状態のタイルを金の枠で囲む（札と同じ色）。
+                          for (final exit in level.exits)
+                            if (_exitReady(exit))
+                              Positioned(
+                                key: ValueKey('ready_${exit.row}_${exit.col}'),
+                                left: exit.col * cellSize,
+                                top: exit.row * cellSize,
+                                width: cellSize,
+                                height: cellSize,
+                                child: ExitReadyFrame(cellSize: cellSize),
+                              ),
                           // 選択中タイルの行き先プレビュー。タイルより上に重ねる。
                           for (final p in _previews()) _positionedPreview(p, cellSize),
                           for (final g in _ghosts)
-                            _FlyingGhost(ghost: g, cellSize: cellSize),
+                            _FlyingGhost(key: ObjectKey(g), ghost: g, cellSize: cellSize),
                         ],
                       ),
                       ),
                     ),
                   ),
                   for (final exit in level.exits)
-                    _positionedExit(exit, cellSize, boardW, boardH),
+                    _positionedExit(exit, cellSize, boardW, boardH, m),
                 ],
               ),
             );
@@ -432,40 +529,63 @@ class _PuzzleBoardState extends State<PuzzleBoard> {
     );
   }
 
-  Widget _positionedExit(ExitSpec exit, double cellSize, double boardW, double boardH) {
-    // 出口のタップ範囲。高さは余白（_kExitMargin 44）に収まる範囲で最大。見た目の札は中で大きく描く。
-    const w = 60.0, h = 40.0;
-    final cx = _kExitMargin + exit.col * cellSize + cellSize / 2;
-    final cy = _kExitMargin + exit.row * cellSize + cellSize / 2;
-    double left, top;
+  bool _exitReady(ExitSpec exit) {
+    final c = widget.controller;
+    if (c.isCleared || c.isFailed) return false;
+    final tile = c.tileAt(exit.row, exit.col);
+    return tile != null && exit.accepts(tile.value);
+  }
+
+  Widget _positionedExit(
+      ExitSpec exit, double cellSize, double boardW, double boardH, _Margins m) {
+    // 出口のタップ範囲は、その辺の余白いっぱい（盤の外側の SizedBox の中）に取る。
+    // はみ出すとそこは押しても反応しないため。札はその中で 1 行に収める。
+    final cx = m.left + exit.col * cellSize + cellSize / 2;
+    final cy = m.top + exit.row * cellSize + cellSize / 2;
+    final across = cellSize < 72.0 ? cellSize : 72.0; // 札の並ぶ向きの幅
+    double left, top, w, h;
     switch (exit.direction) {
       case ExitDirection.up:
+        w = across;
+        h = m.top - 4;
         left = cx - w / 2;
-        top = _kExitMargin - h - 2;
+        top = 2;
       case ExitDirection.down:
+        w = across;
+        h = m.bottom - 4;
         left = cx - w / 2;
-        top = _kExitMargin + boardH + 2;
+        top = m.top + boardH + 2;
       case ExitDirection.left:
-        left = _kExitMargin - w - 2;
+        w = m.left - 4;
+        h = across;
+        left = 2;
         top = cy - h / 2;
       case ExitDirection.right:
-        left = _kExitMargin + boardW + 2;
+        w = m.right - 4;
+        h = across;
+        left = m.left + boardW + 2;
         top = cy - h / 2;
     }
 
-    final tile = widget.controller.tileAt(exit.row, exit.col);
-    final ready = tile != null && exit.accepts(tile.value);
+    void onTap() => _onExitTap(exit);
 
     return Positioned(
       left: left,
       top: top,
       width: w,
       height: h,
-      child: Center(
-        child: ExitMarkerWidget(
-          exit: exit,
-          ready: ready,
-          onTap: () => _onExitTap(exit),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ExitMarkerWidget(
+              exit: exit,
+              ready: _exitReady(exit),
+              onTap: onTap,
+            ),
+          ),
         ),
       ),
     );
@@ -539,7 +659,7 @@ class _SlideTrailDotState extends State<_SlideTrailDot> {
 }
 
 class _FlyingGhost extends StatefulWidget {
-  const _FlyingGhost({required this.ghost, required this.cellSize});
+  const _FlyingGhost({super.key, required this.ghost, required this.cellSize});
   final _GhostSpec ghost;
   final double cellSize;
 
@@ -585,6 +705,52 @@ class _FlyingGhostState extends State<_FlyingGhost> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// [tick] が 0 以外の値に変わるたびに、子を左右に小さく 1 回揺らす。
+/// 「そこへは動けない」を、手数を使わずに伝えるための反応。
+class _Shake extends StatefulWidget {
+  const _Shake({required this.tick, required this.child});
+
+  final int tick;
+  final Widget child;
+
+  @override
+  State<_Shake> createState() => _ShakeState();
+}
+
+class _ShakeState extends State<_Shake> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+  );
+
+  @override
+  void didUpdateWidget(_Shake old) {
+    super.didUpdateWidget(old);
+    if (widget.tick != 0 && widget.tick != old.tick) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        final dx = math.sin(t * math.pi * 4) * 5 * (1 - t);
+        return Transform.translate(offset: Offset(dx, 0), child: child);
+      },
+      child: widget.child,
     );
   }
 }

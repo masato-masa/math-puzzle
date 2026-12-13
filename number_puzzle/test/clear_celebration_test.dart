@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
     expect(find.byType(ClearCelebration), findsNothing, reason: '演出は消えているはず');
-    expect(find.text('レベル選択'), findsOneWidget, reason: '結果ダイアログが出るはず');
+    expect(find.text('もどる'), findsOneWidget, reason: '結果ダイアログが出るはず');
 
     // origin は座標計算用に取得したが、この経路では未使用。
     expect(origin.dx + _boardInset, greaterThan(0));

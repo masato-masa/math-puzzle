@@ -140,6 +140,11 @@ class GameController {
   /// 実際に手を動かすと消える（1手目以外では意味を持たないため）。
   Direction? hintDirection;
 
+  /// ヒントで示されたタイルの id。表示専用。盤面ではこのタイルの
+  /// [hintDirection] の行き先だけを光らせる（他のタイルを選んだときに
+  /// 同じ向きが光らないようにするため）。
+  String? hintTileId;
+
   final List<_Snapshot> _history = [];
   void Function(GameSoundEvent event)? onSound;
 
@@ -176,6 +181,7 @@ class GameController {
     hintUsed = false;
     undoUsed = false;
     hintDirection = null;
+    hintTileId = null;
     _history.clear();
   }
 
@@ -199,6 +205,7 @@ class GameController {
       if (tile != null) {
         selectedTileId = tile.id;
         hintDirection = hint.direction;
+        hintTileId = tile.id;
       }
     }
     notifyListeners();
@@ -390,6 +397,7 @@ class GameController {
 
     _pushHistory();
     hintDirection = null; // ヒントは1手目にしか対応していないので消す
+    hintTileId = null;
 
     if (res.kind == MoveEventKind.burned) {
       final target = res.target!;
@@ -448,8 +456,9 @@ class GameController {
     tile.edges = res.edges;
     if (res.spendFloor) {
       final key = _floorKey(res.toRow, res.toCol);
-      _floorCharges[key] =
-          (_floorCharges[key] ?? level.floorAt(res.toRow, res.toCol)!.uses!) - 1;
+      // 回数の決まっていない床（uses が null）は数えない。
+      final start = _floorCharges[key] ?? level.floorAt(res.toRow, res.toCol)?.uses;
+      if (start != null) _floorCharges[key] = start - 1;
     }
     moveCount++;
     message = null;
@@ -495,6 +504,8 @@ class GameController {
   }
 
   MoveEvent? attemptExit(ExitSpec exit) {
+    // クリア後・手数オーバー後は受け付けない（演出中の連打で手数が進まないように）。
+    if (_cleared || _failed) return null;
     final tile = tileAt(exit.row, exit.col);
     if (tile == null) {
       message = '出口のマスにタイルがありません';
@@ -508,6 +519,7 @@ class GameController {
     }
     _pushHistory();
     hintDirection = null;
+    hintTileId = null;
     final row = tile.row, col = tile.col;
     tiles.removeWhere((t) => t.id == tile.id);
     moveCount++;

@@ -66,11 +66,17 @@ class SoundService {
   }
 
   Future<void> _prepareSfxPlayer(GameSoundEvent event, String asset) async {
+    // 1 つの音が読めなくても、ほかの音は鳴らせるように個別に受け止める。
+    // （Future.wait は 1 つ失敗すると init 全体が失敗し、以後すべて鳴らなくなる）
     final player = AudioPlayer();
-    await player.setReleaseMode(ReleaseMode.stop);
-    await player.setVolume(_sfxVolume[event] ?? 0.6);
-    await player.setSourceAsset(asset);
-    _sfxPlayers[event] = player;
+    try {
+      await player.setReleaseMode(ReleaseMode.stop);
+      await player.setVolume(_sfxVolume[event] ?? 0.6);
+      await player.setSourceAsset(asset);
+      _sfxPlayers[event] = player;
+    } catch (_) {
+      player.dispose();
+    }
   }
 
   Future<void> playEvent(GameSoundEvent event) async {

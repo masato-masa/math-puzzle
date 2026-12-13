@@ -14,9 +14,10 @@ import 'package:number_puzzle/game/game_controller.dart';
 import 'package:number_puzzle/game/models.dart';
 import 'package:number_puzzle/widgets/puzzle_board.dart';
 
-/// 盤の外周（出口マーカーを描く余白）と盤の枠線の合計。
-/// マスの座標を出すのに使う。
-const double _boardInset = 44.0 + 2.0;
+/// 盤の余白と盤の枠線の合計。マスの座標を出すのに使う。
+/// 出口の無い辺（左・上・下）は 6、出口のある右辺だけ 44 の余白を取る。
+const double _boardInset = 6.0 + 2.0;
+const double _exitSideMargin = 44.0;
 const double _cellSize = 100.0;
 
 /// (1,0)の7 と (1,1)の3（左辺に −）が並ぶ 3x3 盤。上下は壁。
@@ -49,8 +50,8 @@ Future<void> _pumpBoard(WidgetTester tester, GameController controller) async {
       home: Scaffold(
         body: Center(
           child: SizedBox(
-            width: _cellSize * 3 + 88,
-            height: _cellSize * 3 + 88,
+            width: _cellSize * 3 + 6 + _exitSideMargin,
+            height: _cellSize * 3 + 12,
             child: PuzzleBoard(controller: controller),
           ),
         ),
@@ -120,5 +121,37 @@ void main() {
 
     expect(c.moveCount, 0);
     expect(c.tiles.length, 2);
+  });
+
+  testWidgets('出口のマスから出口の向きへなぞると出せる', (tester) async {
+    final c = GameController(_level('v3_001'));
+    await _pumpBoard(tester, c);
+
+    // 7−3=4 にしてから、(1,2) の 4 を右（出口の向き）へなぞる。
+    await tester.dragFrom(_cellCenter(tester, 1, 0), const Offset(120, 0));
+    await tester.pumpAndSettle();
+    await tester.dragFrom(_cellCenter(tester, 1, 1), const Offset(120, 0));
+    // 出口から出せる状態になると金の枠が明滅し続けるので、pumpAndSettle は使わない。
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(c.tiles.single.col, 2, reason: '4 が出口のマスへ進むはず');
+    await tester.dragFrom(_cellCenter(tester, 1, 2), const Offset(60, 0));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(c.tiles, isEmpty, reason: '出口から出てクリアするはず');
+    expect(c.isCleared, isTrue);
+    expect(c.moveCount, 3);
+  });
+
+  testWidgets('マスの端からなぞっても、指を置いたマスのタイルが動く', (tester) async {
+    final c = GameController(_level('v3_001'));
+    await _pumpBoard(tester, c);
+
+    // 7 のマスの右端近く（隣の 3 との境目の手前）から右へなぞる。
+    final nearEdge = _cellCenter(tester, 1, 0) + const Offset(_cellSize * 0.4, 0);
+    await tester.dragFrom(nearEdge, const Offset(120, 0));
+    await tester.pumpAndSettle();
+
+    expect(c.tiles.length, 1, reason: '7 が 3 にぶつかって合体するはず');
+    expect(c.tiles.single.value, 4);
   });
 }

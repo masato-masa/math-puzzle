@@ -6,7 +6,7 @@ import '../services/settings_service.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_theme.dart';
 
-/// 遊びかた・設定・テストツール。4 つのゲームで同じ形・同じ文言にしてある。
+/// 遊び方・設定・テストツール。4 つのゲームで同じ形・同じ文言にしてある。
 /// 中身だけ差し替えられるよう、外枠はここにまとめている。
 Future<void> _showSheet(
   BuildContext context, {
@@ -94,25 +94,44 @@ Widget _row({required Widget child, VoidCallback? onTap, Color? color}) => Paddi
     );
 
 const _helpRules = [
-  'タイルを動かしてぶつけると、演算子で計算されます。',
-  '出口の数字を作って出し切るとクリア。',
-  '手数の上限を超えたらやり直し。',
-  '床: 氷は滑る、紫は辺、琥珀は値を変える。',
+  'タイルを動かして隣のタイルにぶつけると、2枚が計算されて1枚になります。',
+  'ぶつかる2つの辺のうち、片方だけに演算子（＋ − × ÷）があるときに計算できます。両方にあるときや、どちらにも無いときはぶつかれません。',
+  '計算は「動かしたタイル → 相手」の順です。7 を、左の辺に − がある 3 にぶつけると 7 − 3 = 4。',
+  '出口の数と同じ数のタイルを出口の隣のマスに置き、出口の印を押すと外に出せます。「15〜16」の出口は、その範囲の数なら出せます。',
+  'タイルをすべて出し切ればクリア。動かす・ぶつける・出すは、どれも1手です。のこりの手数が0になったらやり直しです。',
+  '炎のタイルは、ぶつけた相手を燃やして一緒に消えます。出口からは出せません。',
+];
+
+const _helpFloors = [
+  '≈ 氷: 止まらずに、何かに当たるまで滑ります。',
+  '↻ 回転: 止まったタイルの辺の演算子が、時計回りに1つずれます。',
+  '⇄ 入替: 止まったタイルの演算子が ＋と−、×と÷ で入れ替わります。',
+  '√ 平方根: 値が平方根になります。入れるのは 4・9・16 のような数だけです。',
+  '! 階乗: 値が階乗になります（3 → 6）。入れるのは 0〜8 の数だけです。',
+  '回転・入替・√・! の床は、決まった回数だけ効きます。床の効果は、動いて止まったときだけです。',
 ];
 
 const _helpControls = [
-  'ドラッグで動かす。「もどす」「ヒント」は下のボタン。',
+  'タイルを押して選び、行き先のマスを押す。または、タイルを動かしたい向きへなぞる。',
+  '選ぶと、動ける先に金の枠、合体できる相手に金の角かっこが出ます。',
+  '出口の隣にあるタイルは、出口の向きへなぞっても出せます。',
+  '下のボタンで「もどす」「やり直す」「ヒント」。ヒントは1手目だけ使えます。',
 ];
+
+Widget _helpHeading(String text) => Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 8),
+      child: Text(text, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+    );
 
 Future<void> showHelpSheet(BuildContext context) {
   return _showSheet(
     context,
-    title: '遊びかた',
+    title: '遊び方',
     children: [
       ..._helpRules.map(_bullet),
-      const SizedBox(height: 6),
-      Text('操作', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
+      _helpHeading('床'),
+      ..._helpFloors.map(_bullet),
+      _helpHeading('操作'),
       ..._helpControls.map(_bullet),
       _closeButton(context),
     ],
@@ -133,7 +152,7 @@ Future<void> showSettingsSheet(
         builder: (context, setSheetState) => _row(
           child: Row(
             children: [
-              const Expanded(child: Text('音')),
+              const Expanded(child: Text('効果音')),
               Switch(
                 value: settings.sfxEnabled,
                 activeThumbColor: AppColors.goldDeep,
@@ -166,6 +185,7 @@ Future<void> showDevSheet(
   };
 
   var status = '';
+  var armedWipe = false;
 
   return _showSheet(
     context,
@@ -194,11 +214,22 @@ Future<void> showDevSheet(
             ),
             _row(
               color: AppColors.warn,
-              child: const Text('きろくを ぜんぶ けす'),
+              child: Text(armedWipe ? 'もう一度押すと消します' : '記録をすべて消す'),
               onTap: () async {
+                // 押し間違いで消えないよう、2 回押して初めて消す。
+                if (!armedWipe) {
+                  setSheetState(() {
+                    armedWipe = true;
+                    status = 'クリアの記録がすべて消えます。';
+                  });
+                  return;
+                }
                 await progress.clearAll();
                 onChanged();
-                setSheetState(() => status = 'きろくを消しました。');
+                setSheetState(() {
+                  armedWipe = false;
+                  status = '記録を消しました。';
+                });
               },
             ),
             SizedBox(

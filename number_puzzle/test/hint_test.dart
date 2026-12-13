@@ -64,6 +64,7 @@ void main() {
 
     expect(c.selectedTileId, isNotNull);
     expect(c.hintDirection, hint.direction);
+    expect(c.hintTileId, c.selectedTileId, reason: '光らせるのはヒントのタイルだけ');
     expect(c.hintUsed, isTrue);
   });
 

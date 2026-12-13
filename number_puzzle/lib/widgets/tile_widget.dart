@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../game/direction.dart';
@@ -148,13 +150,14 @@ class TileWidget extends StatelessWidget {
   }
 
   Widget _edgeGem(Direction d, double cellSize, String op) {
-    final size = cellSize * 0.28;
+    // 演算子は遊びの中心なので、小さな盤でも読める大きさを下限にする。
+    final size = math.max(cellSize * 0.31, 14.0);
     final color = operatorColor(op);
     final style = TextStyle(
       fontFamily: 'SFMono-Regular',
       fontFamilyFallback: const ['Menlo', 'Consolas', 'monospace'],
       fontWeight: FontWeight.w800,
-      fontSize: size * 0.6,
+      fontSize: math.max(size * 0.68, 11.0),
       color: AppColors.ground,
     );
     final gem = Container(
