@@ -17,7 +17,7 @@
 | 11 | 画面の流れ（ホーム → ステージ選択 → プレイ → 結果） | 表示 | 実装済み・文書なし（design-review.md で点検） | なし | screens/*.dart |
 | 12 | 操作と手ごたえ（スワイプ／タップ、行き先表示、メッセージ、演出） | 表示 | 実装済み・文書なし（design-review.md で点検） | なし | widgets/puzzle_board.dart, move_preview_widget.dart, exit_marker_widget.dart, clear_celebration.dart |
 | 13 | 遊びかた（? の説明） | 表示 | 実装済み・文書なし（design-review.md で点検） | なし | widgets/app_sheets.dart `showHelpSheet` |
-| 14 | 音と触覚 | 磨き | 実装済み（音は合成の仮音）・文書なし | なし | services/sound_service.dart, assets/audio, tools/gen_audio.py |
+| 14 | 音と触覚 | 磨き | 実装済み（音はニャンドクの生成音から作る）・文書なし | なし | services/sound_service.dart, assets/audio, tools/make_sfx.py |
 | 15 | 設定（音の入切）・テストツール | 補助 | 実装済み・文書なし | なし | widgets/app_sheets.dart |
 
 ## 依存の向き

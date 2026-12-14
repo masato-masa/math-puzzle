@@ -83,9 +83,10 @@ open ios/Runner.xcworkspace  # 署名設定・申請は Xcode から
 
 ## 音源について
 
-`assets/audio/*.wav` は `tools/gen_audio.py`（リポジトリのプロジェクトルート
-側）が正弦波合成で生成したプレースホルダー。ライセンスのある実際の楽曲・
-効果音が用意でき次第、同じファイル名で差し替えるだけでよい
+`assets/audio/sfx_*.wav` は `tools/make_sfx.py`（リポジトリのプロジェクトルート
+側）が、ニャンドクの効果音（ElevenLabs で生成した 4 つの音。`tools/audio_src/`）の
+音程と長さを変えて作ったもの。`tools/gen_audio.py` の合成音はもう使わない。
+差し替えるときは同じファイル名で置き換えるだけでよい
 （`lib/services/sound_service.dart` はファイルパスしか見ていない）。
 
 | ファイル | 用途 |

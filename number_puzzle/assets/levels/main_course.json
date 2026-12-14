@@ -481,95 +481,6 @@
           }
         },
         {
-          "levelId": "v3_008",
-          "title": "氷で運ぶ",
-          "hint": "",
-          "size": 4,
-          "tiles": [
-            {
-              "id": "a",
-              "row": 1,
-              "col": 0,
-              "value": 4,
-              "edges": {
-                "down": "×",
-                "right": "+"
-              }
-            },
-            {
-              "id": "b",
-              "row": 1,
-              "col": 1,
-              "value": 4
-            },
-            {
-              "id": "c",
-              "row": 2,
-              "col": 0,
-              "value": 1
-            },
-            {
-              "id": "d",
-              "row": 3,
-              "col": 1,
-              "value": 7
-            },
-            {
-              "id": "e",
-              "row": 3,
-              "col": 2,
-              "value": 11,
-              "edges": {
-                "left": "+"
-              }
-            }
-          ],
-          "walls": [
-            {
-              "row": 1,
-              "col": 3
-            },
-            {
-              "row": 3,
-              "col": 0
-            }
-          ],
-          "floors": [
-            {
-              "row": 2,
-              "col": 2,
-              "type": "ice"
-            },
-            {
-              "row": 0,
-              "col": 0,
-              "type": "ice"
-            }
-          ],
-          "exits": [
-            {
-              "row": 3,
-              "col": 3,
-              "direction": "down",
-              "value": 18
-            },
-            {
-              "row": 0,
-              "col": 0,
-              "direction": "left",
-              "value": 8
-            }
-          ],
-          "par": 7,
-          "limit": 7,
-          "hintMove": {
-            "type": "move",
-            "row": 1,
-            "col": 1,
-            "dir": "left"
-          }
-        },
-        {
           "levelId": "v3_009",
           "title": "滑る先を読む",
           "hint": "",
@@ -660,7 +571,7 @@
         },
         {
           "levelId": "v3_010",
-          "title": "氷のボス",
+          "title": "氷で運ぶ",
           "hint": "",
           "size": 4,
           "tiles": [
@@ -753,6 +664,95 @@
             "type": "move",
             "row": 1,
             "col": 2,
+            "dir": "left"
+          }
+        },
+        {
+          "levelId": "v3_008",
+          "title": "氷のボス",
+          "hint": "",
+          "size": 4,
+          "tiles": [
+            {
+              "id": "a",
+              "row": 1,
+              "col": 0,
+              "value": 4,
+              "edges": {
+                "down": "×",
+                "right": "+"
+              }
+            },
+            {
+              "id": "b",
+              "row": 1,
+              "col": 1,
+              "value": 4
+            },
+            {
+              "id": "c",
+              "row": 2,
+              "col": 0,
+              "value": 1
+            },
+            {
+              "id": "d",
+              "row": 3,
+              "col": 1,
+              "value": 7
+            },
+            {
+              "id": "e",
+              "row": 3,
+              "col": 2,
+              "value": 11,
+              "edges": {
+                "left": "+"
+              }
+            }
+          ],
+          "walls": [
+            {
+              "row": 1,
+              "col": 3
+            },
+            {
+              "row": 3,
+              "col": 0
+            }
+          ],
+          "floors": [
+            {
+              "row": 2,
+              "col": 2,
+              "type": "ice"
+            },
+            {
+              "row": 0,
+              "col": 0,
+              "type": "ice"
+            }
+          ],
+          "exits": [
+            {
+              "row": 3,
+              "col": 3,
+              "direction": "down",
+              "value": 18
+            },
+            {
+              "row": 0,
+              "col": 0,
+              "direction": "left",
+              "value": 8
+            }
+          ],
+          "par": 7,
+          "limit": 7,
+          "hintMove": {
+            "type": "move",
+            "row": 1,
+            "col": 1,
             "dir": "left"
           }
         },
@@ -872,6 +872,95 @@
           }
         },
         {
+          "levelId": "v3_015",
+          "title": "根を通す順番",
+          "hint": "",
+          "size": 4,
+          "tiles": [
+            {
+              "id": "a",
+              "row": 0,
+              "col": 2,
+              "value": 9,
+              "edges": {
+                "right": "+",
+                "down": "÷"
+              }
+            },
+            {
+              "id": "b",
+              "row": 0,
+              "col": 3,
+              "value": 2,
+              "edges": {
+                "down": "+"
+              }
+            },
+            {
+              "id": "c",
+              "row": 1,
+              "col": 2,
+              "value": 9
+            },
+            {
+              "id": "d",
+              "row": 1,
+              "col": 3,
+              "value": 9
+            },
+            {
+              "id": "e",
+              "row": 2,
+              "col": 1,
+              "value": 9
+            }
+          ],
+          "walls": [
+            {
+              "row": 1,
+              "col": 0
+            },
+            {
+              "row": 0,
+              "col": 1
+            },
+            {
+              "row": 3,
+              "col": 1
+            }
+          ],
+          "floors": [
+            {
+              "row": 3,
+              "col": 0,
+              "type": "sqrt",
+              "uses": 1
+            }
+          ],
+          "exits": [
+            {
+              "row": 0,
+              "col": 2,
+              "direction": "up",
+              "value": 12
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "direction": "left",
+              "value": 9
+            }
+          ],
+          "par": 6,
+          "limit": 6,
+          "hintMove": {
+            "type": "move",
+            "row": 1,
+            "col": 2,
+            "dir": "up"
+          }
+        },
+        {
           "levelId": "v3_013",
           "title": "根で小さくする",
           "hint": "",
@@ -958,7 +1047,7 @@
         },
         {
           "levelId": "v3_014",
-          "title": "根を通す順番",
+          "title": "平方根のボス",
           "hint": "",
           "size": 4,
           "tiles": [
@@ -1039,95 +1128,6 @@
             "row": 0,
             "col": 1,
             "dir": "left"
-          }
-        },
-        {
-          "levelId": "v3_015",
-          "title": "平方根のボス",
-          "hint": "",
-          "size": 4,
-          "tiles": [
-            {
-              "id": "a",
-              "row": 0,
-              "col": 2,
-              "value": 9,
-              "edges": {
-                "right": "+",
-                "down": "÷"
-              }
-            },
-            {
-              "id": "b",
-              "row": 0,
-              "col": 3,
-              "value": 2,
-              "edges": {
-                "down": "+"
-              }
-            },
-            {
-              "id": "c",
-              "row": 1,
-              "col": 2,
-              "value": 9
-            },
-            {
-              "id": "d",
-              "row": 1,
-              "col": 3,
-              "value": 9
-            },
-            {
-              "id": "e",
-              "row": 2,
-              "col": 1,
-              "value": 9
-            }
-          ],
-          "walls": [
-            {
-              "row": 1,
-              "col": 0
-            },
-            {
-              "row": 0,
-              "col": 1
-            },
-            {
-              "row": 3,
-              "col": 1
-            }
-          ],
-          "floors": [
-            {
-              "row": 3,
-              "col": 0,
-              "type": "sqrt",
-              "uses": 1
-            }
-          ],
-          "exits": [
-            {
-              "row": 0,
-              "col": 2,
-              "direction": "up",
-              "value": 12
-            },
-            {
-              "row": 2,
-              "col": 0,
-              "direction": "left",
-              "value": 9
-            }
-          ],
-          "par": 6,
-          "limit": 6,
-          "hintMove": {
-            "type": "move",
-            "row": 1,
-            "col": 2,
-            "dir": "up"
           }
         },
         {
@@ -1246,7 +1246,7 @@
           }
         },
         {
-          "levelId": "v3_018",
+          "levelId": "v3_020",
           "title": "階乗で増やす",
           "hint": "",
           "size": 4,
@@ -1254,78 +1254,82 @@
             {
               "id": "a",
               "row": 0,
-              "col": 3,
-              "value": 6
+              "col": 0,
+              "value": 15
             },
             {
               "id": "b",
-              "row": 1,
-              "col": 0,
-              "value": 1
+              "row": 0,
+              "col": 1,
+              "value": 2,
+              "edges": {
+                "down": "÷"
+              }
             },
             {
               "id": "c",
-              "row": 2,
-              "col": 2,
-              "value": 5,
+              "row": 1,
+              "col": 0,
+              "value": 8,
               "edges": {
-                "up": "+",
-                "right": "+"
+                "up": "−",
+                "down": "−"
               }
             },
             {
               "id": "d",
               "row": 2,
-              "col": 3,
-              "value": 1
+              "col": 0,
+              "value": 13
             },
             {
               "id": "e",
               "row": 3,
-              "col": 0,
-              "value": 4,
-              "edges": {
-                "up": "×"
-              }
+              "col": 3,
+              "value": 24
             }
           ],
           "walls": [
             {
-              "row": 3,
-              "col": 2
+              "row": 2,
+              "col": 3
             },
             {
               "row": 2,
-              "col": 1
+              "col": 2
+            },
+            {
+              "row": 0,
+              "col": 2
             }
           ],
           "floors": [
             {
-              "row": 0,
-              "col": 1,
+              "row": 1,
+              "col": 3,
               "type": "fact",
               "uses": 1
             }
           ],
           "exits": [
             {
-              "row": 0,
-              "col": 3,
-              "direction": "right",
-              "value": 6
+              "row": 3,
+              "col": 1,
+              "direction": "down",
+              "value": 24
             },
             {
-              "row": 3,
+              "row": 0,
               "col": 0,
               "direction": "left",
-              "value": 4
+              "value": 3
             }
           ],
           "par": 8,
           "limit": 8,
           "hintMove": {
             "type": "move",
-            "row": 1,
+            "row": 0,
             "col": 0,
             "dir": "down"
           }
@@ -1415,7 +1419,7 @@
           }
         },
         {
-          "levelId": "v3_020",
+          "levelId": "v3_018",
           "title": "階乗のボス",
           "hint": "",
           "size": 4,
@@ -1423,82 +1427,78 @@
             {
               "id": "a",
               "row": 0,
-              "col": 0,
-              "value": 15
+              "col": 3,
+              "value": 6
             },
             {
               "id": "b",
-              "row": 0,
-              "col": 1,
-              "value": 2,
-              "edges": {
-                "down": "÷"
-              }
+              "row": 1,
+              "col": 0,
+              "value": 1
             },
             {
               "id": "c",
-              "row": 1,
-              "col": 0,
-              "value": 8,
+              "row": 2,
+              "col": 2,
+              "value": 5,
               "edges": {
-                "up": "−",
-                "down": "−"
+                "up": "+",
+                "right": "+"
               }
             },
             {
               "id": "d",
               "row": 2,
-              "col": 0,
-              "value": 13
+              "col": 3,
+              "value": 1
             },
             {
               "id": "e",
               "row": 3,
-              "col": 3,
-              "value": 24
+              "col": 0,
+              "value": 4,
+              "edges": {
+                "up": "×"
+              }
             }
           ],
           "walls": [
             {
-              "row": 2,
-              "col": 3
-            },
-            {
-              "row": 2,
+              "row": 3,
               "col": 2
             },
             {
-              "row": 0,
-              "col": 2
+              "row": 2,
+              "col": 1
             }
           ],
           "floors": [
             {
-              "row": 1,
-              "col": 3,
+              "row": 0,
+              "col": 1,
               "type": "fact",
               "uses": 1
             }
           ],
           "exits": [
             {
-              "row": 3,
-              "col": 1,
-              "direction": "down",
-              "value": 24
+              "row": 0,
+              "col": 3,
+              "direction": "right",
+              "value": 6
             },
             {
-              "row": 0,
+              "row": 3,
               "col": 0,
               "direction": "left",
-              "value": 3
+              "value": 4
             }
           ],
           "par": 8,
           "limit": 8,
           "hintMove": {
             "type": "move",
-            "row": 0,
+            "row": 1,
             "col": 0,
             "dir": "down"
           }
@@ -1604,6 +1604,95 @@
           }
         },
         {
+          "levelId": "v3_025",
+          "title": "入替の使いどころ",
+          "hint": "",
+          "size": 4,
+          "tiles": [
+            {
+              "id": "a",
+              "row": 0,
+              "col": 2,
+              "value": 7
+            },
+            {
+              "id": "b",
+              "row": 2,
+              "col": 0,
+              "value": 3,
+              "edges": {
+                "right": "+"
+              }
+            },
+            {
+              "id": "c",
+              "row": 3,
+              "col": 1,
+              "value": 10
+            },
+            {
+              "id": "d",
+              "row": 3,
+              "col": 2,
+              "value": 3,
+              "edges": {
+                "left": "÷",
+                "right": "÷"
+              }
+            },
+            {
+              "id": "e",
+              "row": 3,
+              "col": 3,
+              "value": 6
+            }
+          ],
+          "walls": [
+            {
+              "row": 2,
+              "col": 2
+            },
+            {
+              "row": 2,
+              "col": 3
+            },
+            {
+              "row": 1,
+              "col": 2
+            }
+          ],
+          "floors": [
+            {
+              "row": 0,
+              "col": 0,
+              "type": "swap",
+              "uses": 1
+            }
+          ],
+          "exits": [
+            {
+              "row": 0,
+              "col": 0,
+              "direction": "up",
+              "value": 4
+            },
+            {
+              "row": 3,
+              "col": 3,
+              "direction": "right",
+              "value": 5
+            }
+          ],
+          "par": 9,
+          "limit": 9,
+          "hintMove": {
+            "type": "move",
+            "row": 0,
+            "col": 2,
+            "dir": "left"
+          }
+        },
+        {
           "levelId": "v3_023",
           "title": "入替を挟む",
           "hint": "",
@@ -1690,7 +1779,7 @@
         },
         {
           "levelId": "v3_024",
-          "title": "入替の使いどころ",
+          "title": "入替のボス",
           "hint": "",
           "size": 4,
           "tiles": [
@@ -1771,95 +1860,6 @@
             "row": 0,
             "col": 0,
             "dir": "down"
-          }
-        },
-        {
-          "levelId": "v3_025",
-          "title": "入替のボス",
-          "hint": "",
-          "size": 4,
-          "tiles": [
-            {
-              "id": "a",
-              "row": 0,
-              "col": 2,
-              "value": 7
-            },
-            {
-              "id": "b",
-              "row": 2,
-              "col": 0,
-              "value": 3,
-              "edges": {
-                "right": "+"
-              }
-            },
-            {
-              "id": "c",
-              "row": 3,
-              "col": 1,
-              "value": 10
-            },
-            {
-              "id": "d",
-              "row": 3,
-              "col": 2,
-              "value": 3,
-              "edges": {
-                "left": "÷",
-                "right": "÷"
-              }
-            },
-            {
-              "id": "e",
-              "row": 3,
-              "col": 3,
-              "value": 6
-            }
-          ],
-          "walls": [
-            {
-              "row": 2,
-              "col": 2
-            },
-            {
-              "row": 2,
-              "col": 3
-            },
-            {
-              "row": 1,
-              "col": 2
-            }
-          ],
-          "floors": [
-            {
-              "row": 0,
-              "col": 0,
-              "type": "swap",
-              "uses": 1
-            }
-          ],
-          "exits": [
-            {
-              "row": 0,
-              "col": 0,
-              "direction": "up",
-              "value": 4
-            },
-            {
-              "row": 3,
-              "col": 3,
-              "direction": "right",
-              "value": 5
-            }
-          ],
-          "par": 9,
-          "limit": 9,
-          "hintMove": {
-            "type": "move",
-            "row": 0,
-            "col": 2,
-            "dir": "left"
           }
         },
         {
@@ -2369,6 +2369,93 @@
           }
         },
         {
+          "levelId": "v3_035",
+          "title": "三つの出口",
+          "hint": "",
+          "size": 4,
+          "tiles": [
+            {
+              "id": "a",
+              "row": 0,
+              "col": 2,
+              "value": 2,
+              "edges": {
+                "down": "×"
+              }
+            },
+            {
+              "id": "b",
+              "row": 1,
+              "col": 0,
+              "value": 20
+            },
+            {
+              "id": "c",
+              "row": 1,
+              "col": 2,
+              "value": 4
+            },
+            {
+              "id": "d",
+              "row": 2,
+              "col": 1,
+              "value": 20
+            },
+            {
+              "id": "e",
+              "row": 3,
+              "col": 1,
+              "value": 11,
+              "edges": {
+                "up": "−"
+              }
+            }
+          ],
+          "walls": [
+            {
+              "row": 3,
+              "col": 3
+            },
+            {
+              "row": 1,
+              "col": 3
+            },
+            {
+              "row": 0,
+              "col": 1
+            }
+          ],
+          "floors": [],
+          "exits": [
+            {
+              "row": 0,
+              "col": 3,
+              "direction": "right",
+              "value": 8
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "direction": "left",
+              "value": 20
+            },
+            {
+              "row": 3,
+              "col": 1,
+              "direction": "down",
+              "value": 9
+            }
+          ],
+          "par": 6,
+          "limit": 6,
+          "hintMove": {
+            "type": "move",
+            "row": 1,
+            "col": 2,
+            "dir": "up"
+          }
+        },
+        {
           "levelId": "v3_033",
           "title": "行き先を見分ける",
           "hint": "",
@@ -2453,7 +2540,7 @@
         },
         {
           "levelId": "v3_034",
-          "title": "三つの出口",
+          "title": "出口のボス",
           "hint": "",
           "size": 4,
           "tiles": [
@@ -2532,93 +2619,6 @@
             "row": 0,
             "col": 2,
             "dir": "right"
-          }
-        },
-        {
-          "levelId": "v3_035",
-          "title": "出口のボス",
-          "hint": "",
-          "size": 4,
-          "tiles": [
-            {
-              "id": "a",
-              "row": 0,
-              "col": 2,
-              "value": 2,
-              "edges": {
-                "down": "×"
-              }
-            },
-            {
-              "id": "b",
-              "row": 1,
-              "col": 0,
-              "value": 20
-            },
-            {
-              "id": "c",
-              "row": 1,
-              "col": 2,
-              "value": 4
-            },
-            {
-              "id": "d",
-              "row": 2,
-              "col": 1,
-              "value": 20
-            },
-            {
-              "id": "e",
-              "row": 3,
-              "col": 1,
-              "value": 11,
-              "edges": {
-                "up": "−"
-              }
-            }
-          ],
-          "walls": [
-            {
-              "row": 3,
-              "col": 3
-            },
-            {
-              "row": 1,
-              "col": 3
-            },
-            {
-              "row": 0,
-              "col": 1
-            }
-          ],
-          "floors": [],
-          "exits": [
-            {
-              "row": 0,
-              "col": 3,
-              "direction": "right",
-              "value": 8
-            },
-            {
-              "row": 1,
-              "col": 0,
-              "direction": "left",
-              "value": 20
-            },
-            {
-              "row": 3,
-              "col": 1,
-              "direction": "down",
-              "value": 9
-            }
-          ],
-          "par": 6,
-          "limit": 6,
-          "hintMove": {
-            "type": "move",
-            "row": 1,
-            "col": 2,
-            "dir": "up"
           }
         },
         {
@@ -2758,6 +2758,90 @@
           }
         },
         {
+          "levelId": "v3_040",
+          "title": "範囲を外さない",
+          "hint": "",
+          "size": 4,
+          "tiles": [
+            {
+              "id": "a",
+              "row": 0,
+              "col": 1,
+              "value": 3
+            },
+            {
+              "id": "b",
+              "row": 0,
+              "col": 2,
+              "value": 1,
+              "edges": {
+                "down": "−",
+                "left": "+"
+              }
+            },
+            {
+              "id": "c",
+              "row": 1,
+              "col": 1,
+              "value": 6,
+              "edges": {
+                "right": "+"
+              }
+            },
+            {
+              "id": "d",
+              "row": 1,
+              "col": 3,
+              "value": 8
+            },
+            {
+              "id": "e",
+              "row": 2,
+              "col": 0,
+              "value": 8
+            }
+          ],
+          "walls": [
+            {
+              "row": 0,
+              "col": 3
+            },
+            {
+              "row": 2,
+              "col": 2
+            },
+            {
+              "row": 3,
+              "col": 3
+            }
+          ],
+          "floors": [],
+          "exits": [
+            {
+              "row": 3,
+              "col": 0,
+              "direction": "left",
+              "minValue": 7,
+              "maxValue": 9
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "direction": "up",
+              "minValue": 15,
+              "maxValue": 17
+            }
+          ],
+          "par": 7,
+          "limit": 7,
+          "hintMove": {
+            "type": "move",
+            "row": 1,
+            "col": 1,
+            "dir": "right"
+          }
+        },
+        {
           "levelId": "v3_038",
           "title": "範囲に合わせる",
           "hint": "",
@@ -2845,7 +2929,7 @@
         },
         {
           "levelId": "v3_039",
-          "title": "範囲を外さない",
+          "title": "範囲のボス",
           "hint": "",
           "size": 4,
           "tiles": [
@@ -2925,90 +3009,6 @@
             "row": 2,
             "col": 1,
             "dir": "up"
-          }
-        },
-        {
-          "levelId": "v3_040",
-          "title": "範囲のボス",
-          "hint": "",
-          "size": 4,
-          "tiles": [
-            {
-              "id": "a",
-              "row": 0,
-              "col": 1,
-              "value": 3
-            },
-            {
-              "id": "b",
-              "row": 0,
-              "col": 2,
-              "value": 1,
-              "edges": {
-                "down": "−",
-                "left": "+"
-              }
-            },
-            {
-              "id": "c",
-              "row": 1,
-              "col": 1,
-              "value": 6,
-              "edges": {
-                "right": "+"
-              }
-            },
-            {
-              "id": "d",
-              "row": 1,
-              "col": 3,
-              "value": 8
-            },
-            {
-              "id": "e",
-              "row": 2,
-              "col": 0,
-              "value": 8
-            }
-          ],
-          "walls": [
-            {
-              "row": 0,
-              "col": 3
-            },
-            {
-              "row": 2,
-              "col": 2
-            },
-            {
-              "row": 3,
-              "col": 3
-            }
-          ],
-          "floors": [],
-          "exits": [
-            {
-              "row": 3,
-              "col": 0,
-              "direction": "left",
-              "minValue": 7,
-              "maxValue": 9
-            },
-            {
-              "row": 0,
-              "col": 1,
-              "direction": "up",
-              "minValue": 15,
-              "maxValue": 17
-            }
-          ],
-          "par": 7,
-          "limit": 7,
-          "hintMove": {
-            "type": "move",
-            "row": 1,
-            "col": 1,
-            "dir": "right"
           }
         },
         {
@@ -3582,7 +3582,7 @@
         {
           "levelId": "v3_047",
           "title": "炎で始末する",
-          "hint": "",
+          "hint": "炎を数字に当てると一緒に消える。出口からは出せない",
           "size": 4,
           "tiles": [
             {
@@ -3670,7 +3670,8 @@
             "row": 0,
             "col": 1,
             "dir": "left"
-          }
+          },
+          "tutorial": true
         },
         {
           "levelId": "v3_048",

@@ -231,7 +231,7 @@ MDA で言えば、狙っている美学は Challenge（読み）と Discovery�
 
 **内容**:
 - `number_puzzle/assets/levels/main_course.json` — 60 面。`tools/v3_levels.py` → `tools/build_course.py` で作る。
-- 音 13 種（assets/audio/*.wav）。今は `tools/gen_audio.py` の合成の仮音。
+- 音 13 種（assets/audio/*.wav）。`tools/make_sfx.py` がニャンドクの生成音（ElevenLabs）から作る。
 
 **注意（2026-12-13 に測ったこと）**: 今の `tools/v3_levels.py --report` を流すと、60 面中 21 面が「無くても解ける床がある」エラーになる（v3_008, 009, 013–015, 018–020, 024, 028–030, 041–049）。`v3_levels.py` → `build_course.py` を流し直すと、コースが 39 面に縮む。詳しくは `docs/gamestudio/design-review.md`。
 
